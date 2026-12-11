@@ -12,11 +12,47 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
+      - name: Locate project
+        run: |
+          F=$(find . -type f -path '*/www/index.html' -not -path '*/node_modules/*' -not -path '*/android/*' | head -1)
+          if [ -z "$F" ]; then echo "ERROR: www/index.html not found. Upload the www folder to the repository."; exit 1; fi
+          D=$(dirname "$(dirname "$F")")
+          echo "Project dir: $D"
+          echo "APPDIR=$D" >> "$GITHUB_ENV"
+          cd "$D"
+          if [ ! -f package.json ]; then
+          cat > package.json <<'J'
+          {
+            "name": "nebula-link",
+            "version": "2.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/core": "^6.1.2"
+            }
+          }
+          J
+          fi
+          if [ ! -f capacitor.config.json ]; then
+          cat > capacitor.config.json <<'J'
+          {
+            "appId": "com.nebula.link",
+            "appName": "Nebula Link",
+            "webDir": "www",
+            "android": { "backgroundColor": "#05060a" }
+          }
+          J
+          fi
+          ls -la
       - name: Install
+        working-directory: ${{ env.APPDIR }}
         run: npm install --no-audit --no-fund
       - name: Add Android
+        working-directory: ${{ env.APPDIR }}
         run: npx cap add android
       - name: IR plugin and permissions
+        working-directory: ${{ env.APPDIR }}
         run: |
           D=android/app/src/main/java/com/nebula/link
           mkdir -p $D
@@ -89,12 +125,16 @@ jobs:
           open(p,'w',encoding='utf-8').write(s[:i]+add+s[i:])
           PY
           cat android/app/src/main/AndroidManifest.xml
-      - run: npx cap sync android
+      - name: Sync
+        working-directory: ${{ env.APPDIR }}
+        run: npx cap sync android
       - name: Gradle
+        working-directory: ${{ env.APPDIR }}
         run: |
           chmod +x android/gradlew
           cd android && ./gradlew assembleDebug --stacktrace --no-daemon
       - name: Verify IR is inside APK
+        working-directory: ${{ env.APPDIR }}
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           unzip -p $APK 'classes*.dex' | grep -a -c 'com/nebula/link/IrPlugin' | grep -qv '^0$' || { echo "IrPlugin NOT in APK"; exit 1; }
@@ -102,5 +142,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nebula-link-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.APPDIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           
