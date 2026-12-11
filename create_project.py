@@ -41,7 +41,7 @@ android
 input,textarea{user-select:text}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px system-ui,Roboto,sans-serif}
 body{padding-top:env(safe-area-inset-top);overflow:hidden}
-.au{position:fixed;inset:0;overflow:hidden;filter:blur(70px);opacity:.5}.light .au{opacity:.25}
+.au{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;-webkit-filter:blur(70px);filter:blur(70px);opacity:.5}.light .au{opacity:.25}
 .au i{position:absolute;border-radius:50%;width:70vmax;height:70vmax;animation:drift 20s ease-in-out infinite alternate}
 .au i:nth-child(1){background:#4f46e5;left:-30vmax;top:-25vmax}.au i:nth-child(2){background:#0891b2;right:-35vmax;top:30vh;animation-duration:26s}.au i:nth-child(3){background:#a21caf;left:-10vmax;bottom:-45vmax;animation-duration:32s}
 @keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.2)}}
@@ -67,7 +67,7 @@ section{display:none}section.on{display:block;animation:fi .3s}@keyframes fi{fro
 .cur b{font-size:18px;display:block}.cur .btn{margin-left:auto;padding:10px 14px}
 .pwr{display:flex;justify-content:center;margin:2px 0 16px}
 .pwr button{width:78px;height:78px;border-radius:50%;border:1px solid rgba(248,113,113,.5);background:radial-gradient(circle at 35% 30%,rgba(248,113,113,.4),rgba(248,113,113,.1));color:#fecaca;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 30px rgba(248,113,113,.25)}
-.dpad{position:relative;width:min(100%,230px);aspect-ratio:1;margin:0 auto 16px;border-radius:50%;background:var(--key);border:1px solid var(--bd)}
+.dpad{position:relative;width:230px;height:230px;max-width:100%;margin:0 auto 16px;border-radius:50%;background:var(--key);border:1px solid var(--bd)}
 .dpad button{position:absolute;width:33%;height:33%;border:0;background:none;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:50%}
 .dpad .u{left:33.5%;top:4%}.dpad .d{left:33.5%;bottom:4%}.dpad .l{left:4%;top:33.5%}.dpad .r{right:4%;top:33.5%}
 .dpad .o{left:33.5%;top:33.5%;background:var(--ac);color:var(--acx);font-weight:800;font-size:16px}
@@ -110,7 +110,7 @@ body{background:radial-gradient(120% 80% at 50% -10%,#10305a 0%,var(--bg) 60%)}
 .light body{background:radial-gradient(120% 80% at 50% -10%,#cfe6fa 0%,var(--bg) 60%)}
 .au{opacity:.55}.light .au{opacity:.35}
 .au i:nth-child(1){background:#0ea5e9;animation-duration:18s}.au i:nth-child(2){background:#6366f1;animation-duration:24s}.au i:nth-child(3){background:#2dd4bf;animation-duration:30s}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #app{z-index:2}
 .card,.rock,.dpad,nav,.chip,.ib{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 30px rgba(2,12,30,.35)}
 .light .card,.light .rock,.light .dpad,.light nav,.light .chip,.light .ib{box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(30,90,150,.12)}
@@ -121,7 +121,7 @@ body{background:radial-gradient(120% 80% at 50% -10%,#10305a 0%,var(--bg) 60%)}
 .ht .sv{-webkit-text-fill-color:initial;color:var(--ice);animation:spin 14s linear infinite;filter:drop-shadow(0 0 6px var(--ice))}
 @keyframes shim{to{background-position:-250% 0}}@keyframes spin{to{transform:rotate(360deg)}}
 .pwr button{border-color:rgba(125,211,252,.6);background:radial-gradient(circle at 35% 30%,rgba(186,230,253,.55),rgba(56,189,248,.14));color:#e0f2fe;box-shadow:0 0 34px rgba(56,189,248,.35);position:relative}
-.pwr button:before,.pwr button:after{content:"";position:absolute;inset:-2px;border-radius:50%;border:1px solid rgba(125,211,252,.55);animation:ring 2.8s ease-out infinite}
+.pwr button:before,.pwr button:after{content:"";position:absolute;top:-2px;left:-2px;right:-2px;bottom:-2px;border-radius:50%;border:1px solid rgba(125,211,252,.55);animation:ring 2.8s ease-out infinite}
 .pwr button:after{animation-delay:1.4s}
 @keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
 .dpad{background:radial-gradient(circle at 50% 35%,rgba(186,230,253,.16),var(--key))}
@@ -142,7 +142,21 @@ input[type=range]{accent-color:var(--ice)}.sw input:checked+.tr{background:var(-
 #ah,#bh{display:none}
 .scanr .big{margin:4px 0}
 @media (prefers-reduced-motion:reduce){.au i,.ht,.ht .sv,.pwr button:before,.pwr button:after{animation:none}}
+.row>*+*{margin-left:10px}.two>*+*{margin-left:10px}.keys{display:-webkit-box}
+.keys{display:grid}
+@supports not (gap:1px){.keys>*{margin:4px}.rk>*{margin:6px}nav button{margin:0}}
+nav{max-width:536px}
+main{-webkit-overflow-scrolling:touch}
+.ht{font-size:21px;white-space:nowrap;min-width:0}.chip{white-space:nowrap;padding:7px 10px;font-size:12px}
+header{padding:12px 14px 6px}main{padding-left:14px;padding-right:14px}
+.big{font-size:24px;line-height:1.15}
+#toast{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));width:88%}
+.cur b{font-size:17px}
 </style></head><body>
+<script>
+window.onerror=function(m,s,l,c){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:12px;font:12px/1.4 monospace;word-break:break-all';d.textContent='JS: '+m+' (стр. '+l+')';document.body?document.body.appendChild(d):document.documentElement.appendChild(d)};
+</script>
+
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3 10.2l3.7.6-.6 3.7M21 13.8l-3.7-.6.6-3.7"/></symbol>
 <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
@@ -222,7 +236,7 @@ input[type=range]{accent-color:var(--ice)}.sw input:checked+.tr{background:var(-
  <div class="card"><div class="sec">Сохранённые коды</div><div id="saved"></div></div>
 </section>
 <section id="s4">
- <div class="card"><div class="sec">ИК-порт</div><div id="irs" class="mut"></div><div class="row"><button class="btn g" id="test"><svg class="sv"><use href="#i-ir"/></svg>Проверить передачу</button></div></div>
+ <div class="card"><div class="sec">ИК-порт</div><div id="irs" class="mut"></div><pre id="dg" style="font:12px/1.6 monospace;white-space:pre-wrap;margin:12px 0 0;color:var(--mut)"></pre><div class="row"><button class="btn g" id="test"><svg class="sv"><use href="#i-ir"/></svg>Проверить передачу</button></div></div>
  <div class="card"><div class="sec">Параметры</div>
   <label class="sw"><span>Вибрация при нажатии</span><input type="checkbox" id="vib"><span class="tr"></span></label>
   <label style="margin-top:12px">Скорость повтора при удержании: <b id="rv"></b> мс</label><input type="range" id="rp" min="120" max="500" step="20"></div>
@@ -239,8 +253,8 @@ input[type=range]{accent-color:var(--ice)}.sw input:checked+.tr{background:var(-
 const $=i=>document.getElementById(i),SV=n=>'<svg class="sv"><use href="#i-'+n+'"/></svg>';
 const Cap=window.Capacitor,NATIVE=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
 const IR=NATIVE?Cap.registerPlugin('Ir'):null;
-const S=Object.assign({prof:'acer_h6517st',light:false,vib:true,rep:200,codes:[]},(()=>{try{return JSON.parse(localStorage.getItem('nl3')||'{}')}catch{return{}}})());
-const save=()=>{try{localStorage.setItem('nl3',JSON.stringify(S))}catch{}};
+const S=Object.assign({prof:'acer_h6517st',light:false,vib:true,rep:200,codes:[]},(()=>{try{return JSON.parse(localStorage.getItem('nl3')||'{}')}catch(_e){return{}}})());
+const save=()=>{try{localStorage.setItem('nl3',JSON.stringify(S))}catch(_e){}};
 let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3500)}
 const vib=p=>{if(S.vib&&navigator.vibrate)navigator.vibrate(p)};
 /* ===== протоколы ===== */
@@ -259,16 +273,16 @@ const KEYS=[['pwr','Питание'],['up','Вверх'],['dn','Вниз'],['lf'
 const BR={"acer_h6517st":{"b":"Acer","n":"H6517ST","keys":{"pwr":{"p":"necx","a":"0813","c":"8778"},"src":{"p":"necx","a":"0813","c":"8C73"},"chup":{"p":"necx","a":"0813","c":"8B74"},"menu":{"p":"necx","a":"0813","c":"847B"},"up":{"p":"necx","a":"0813","c":"827D"},"dn":{"p":"necx","a":"0813","c":"857A"},"lf":{"p":"necx","a":"0813","c":"837C"},"rt":{"p":"necx","a":"0813","c":"817E"}},"extra":[{"n":"3D","p":"necx","a":"0813","c":"8A75"},{"n":"Setup","p":"necx","a":"0813","c":"3BC4"},{"n":"Mode","p":"necx","a":"0813","c":"807F"},{"n":"Hide","p":"necx","a":"0813","c":"8F70"},{"n":"Ratio","p":"necx","a":"0813","c":"609F"},{"n":"Freeze","p":"necx","a":"0813","c":"8E71"}],"note":"NECext 0813"},"acer_xl2530":{"b":"Acer","n":"XL2530","keys":{"pwr":{"p":"nec","a":"32","c":"81"},"src":{"p":"nec","a":"32","c":"C3"},"up":{"p":"nec","a":"32","c":"85"},"dn":{"p":"nec","a":"32","c":"84"},"lf":{"p":"nec","a":"32","c":"8F"},"rt":{"p":"nec","a":"32","c":"8C"},"ok":{"p":"nec","a":"32","c":"C5"},"menu":{"p":"nec","a":"32","c":"88"},"chup":{"p":"nec","a":"32","c":"89"},"mute":{"p":"nec","a":"32","c":"92"}},"extra":[{"n":"ReSync","p":"nec","a":"32","c":"C4"},{"n":"Video","p":"nec","a":"32","c":"CE"},{"n":"HDMI","p":"nec","a":"32","c":"86"},{"n":"VGA","p":"nec","a":"32","c":"8E"},{"n":"Freeze","p":"nec","a":"32","c":"8B"},{"n":"RatioN","p":"nec","a":"32","c":"98"},{"n":"No Display","p":"nec","a":"32","c":"8A"},{"n":"Brightness","p":"nec","a":"32","c":"C0"}],"note":"NEC 32"},"benq_mh856ust":{"b":"BenQ","n":"MH856UST","keys":{"pwr":{"p":"necx","a":"0030","c":"4FB0"},"menu":{"p":"necx","a":"0030","c":"0FF0"},"src":{"p":"necx","a":"0030","c":"04FB"},"up":{"p":"necx","a":"0030","c":"0BF4"},"dn":{"p":"necx","a":"0030","c":"0CF3"},"lf":{"p":"necx","a":"0030","c":"0DF2"},"rt":{"p":"necx","a":"0030","c":"0EF1"},"mute":{"p":"necx","a":"0030","c":"14EB"},"vup":{"p":"necx","a":"0030","c":"9768"},"vdn":{"p":"necx","a":"0030","c":"9867"},"chup":{"p":"necx","a":"0030","c":"18E7"},"chdn":{"p":"necx","a":"0030","c":"19E6"}},"extra":[{"n":"Power off","p":"necx","a":"0030","c":"4EB1"},{"n":"Auto","p":"necx","a":"0030","c":"08F7"},{"n":"Freeze","p":"necx","a":"0030","c":"03FC"},{"n":"Eco Blank","p":"necx","a":"0030","c":"07F8"},{"n":"Page next","p":"necx","a":"0030","c":"05FA"},{"n":"Page prev","p":"necx","a":"0030","c":"06F9"},{"n":"Aspect","p":"necx","a":"0030","c":"13EC"}],"note":"NECext 0030"},"benq_w770st":{"b":"BenQ","n":"W770ST","keys":{"pwr":{"p":"necx","a":"0030","c":"4FB0"},"menu":{"p":"necx","a":"0030","c":"0FF0"},"src":{"p":"necx","a":"0030","c":"04FB"},"ok":{"p":"necx","a":"0030","c":"10EF"},"up":{"p":"necx","a":"0030","c":"0BF4"},"dn":{"p":"necx","a":"0030","c":"0CF3"},"lf":{"p":"necx","a":"0030","c":"0DF2"},"rt":{"p":"necx","a":"0030","c":"0EF1"},"mute":{"p":"necx","a":"0030","c":"14EB"}},"extra":[{"n":"Off","p":"necx","a":"0030","c":"4EB1"},{"n":"HDMI 1","p":"necx","a":"0030","c":"58A7"},{"n":"HDMI 2","p":"necx","a":"0030","c":"59A6"},{"n":"Wireless","p":"necx","a":"0030","c":"8679"},{"n":"Video","p":"necx","a":"0030","c":"52AD"},{"n":"PC","p":"necx","a":"0030","c":"41BE"},{"n":"Comp","p":"necx","a":"0030","c":"51AE"},{"n":"Auto","p":"necx","a":"0030","c":"08F7"},{"n":"Eco Blank","p":"necx","a":"0030","c":"07F8"},{"n":"Aspect","p":"necx","a":"0030","c":"13EC"},{"n":"PIP","p":"necx","a":"0030","c":"1BE4"},{"n":"SRS","p":"necx","a":"0030","c":"9966"},{"n":"User 1","p":"necx","a":"0030","c":"758A"},{"n":"User 2","p":"necx","a":"0030","c":"7689"},{"n":"User 3","p":"necx","a":"0030","c":"7788"},{"n":"Contrast","p":"necx","a":"0030","c":"11EE"},{"n":"Bright","p":"necx","a":"0030","c":"16E9"},{"n":"Sharp","p":"necx","a":"0030","c":"7E81"},{"n":"Color","p":"necx","a":"0030","c":"7986"},{"n":"Color Temp","p":"necx","a":"0030","c":"5FA0"},{"n":"Tint","p":"necx","a":"0030","c":"7A85"},{"n":"Finetune","p":"necx","a":"0030","c":"5DA2"},{"n":"3D","p":"necx","a":"0030","c":"8D72"},{"n":"Invert","p":"necx","a":"0030","c":"9D62"},{"n":"Freeze","p":"necx","a":"0030","c":"03FC"},{"n":"Test","p":"necx","a":"0030","c":"946B"}],"note":"NECext 0030"},"hitachi_std":{"b":"Hitachi","n":"Все модели (код 8745)","keys":{"pwr":{"p":"necx","a":"8745","c":"17E8"},"up":{"p":"necx","a":"8745","c":"28D7"},"dn":{"p":"necx","a":"8745","c":"2CD3"},"lf":{"p":"necx","a":"8745","c":"2ED1"},"rt":{"p":"necx","a":"8745","c":"2AD5"},"ok":{"p":"necx","a":"8745","c":"21DE"},"menu":{"p":"necx","a":"8745","c":"20DF"},"src":{"p":"necx","a":"8745","c":"18E7"},"vup":{"p":"necx","a":"8745","c":"51AE"},"vdn":{"p":"necx","a":"8745","c":"50AF"},"mute":{"p":"necx","a":"8745","c":"52AD"}},"extra":[{"n":"Power ON","p":"necx","a":"8745","c":"1DE2"},{"n":"Power OFF","p":"necx","a":"8745","c":"1EE1"},{"n":"RGB 1","p":"necx","a":"8745","c":"10EF"},{"n":"RGB 2","p":"necx","a":"8745","c":"11EE"},{"n":"DVI","p":"necx","a":"8745","c":"12ED"},{"n":"Composite","p":"necx","a":"8745","c":"13EC"},{"n":"S-Video","p":"necx","a":"8745","c":"14EB"},{"n":"Component 1","p":"necx","a":"8745","c":"15EA"},{"n":"Component 2","p":"necx","a":"8745","c":"1BE4"},{"n":"Wireless","p":"necx","a":"8745","c":"16E9"},{"n":"Video","p":"necx","a":"8745","c":"19E6"},{"n":"Auto search","p":"necx","a":"8745","c":"1AE5"},{"n":"Reset","p":"necx","a":"8745","c":"22DD"},{"n":"Auto setup","p":"necx","a":"8745","c":"24DB"},{"n":"Position","p":"necx","a":"8745","c":"30CF"},{"n":"Blank","p":"necx","a":"8745","c":"41BE"}],"note":"Официальная таблица Hitachi"},"nec_custom":{"b":"NEC","n":"Свой профиль","keys":{},"extra":[],"note":"Готовых кодов не найдено: используйте «Подбор» / «Коды»"}};
 for(const k in BR)BR[k].t=BR[k].b;
 if(!BR[S.prof])S.prof='acer_h6517st';S.map=S.map||{};
-const frame=(b,k)=>{const o=(S.map[b]||{})[k]||(BR[b]&&BR[b].keys[k]);if(!o)return null;try{return build(o)}catch{return null}};
+const frame=(b,k)=>{const o=(S.map[b]||{})[k]||(BR[b]&&BR[b].keys[k]);if(!o)return null;try{return build(o)}catch(_e){return null}};
 /* ===== передача ===== */
-let emitter=null;const lg=m=>{const l=$('log');l.textContent=m};
+let emitter=null;const D={last:'—',ranges:'—',plug:'—'};const lg=m=>{const l=$('log');l.textContent=m};
 async function tx(fr,label){
  if(!fr)return toast('Кнопка не назначена');
  $('chip').classList.remove('fire');void $('chip').offsetWidth;$('chip').classList.add('fire');vib(18);
  const rec=window.__tx=(window.__tx||[]);rec.push({f:fr.f,n:fr.p.length,label});
  lg((label||'')+' · '+fr.f+' Гц · '+fr.p.length+' интервалов');
  if(!IR)return;
- try{await IR.transmit({frequency:fr.f,pattern:fr.p})}catch(e){const m=String(e.message||e);toast(/no_emitter/.test(m)?'В телефоне нет ИК-передатчика':/not implemented|UNIMPLEMENTED/i.test(m)?'Нет ИК-плагина в APK':'Ошибка ИК: '+m)}
+ try{const r=await IR.transmit({frequency:fr.f,pattern:fr.p});D.last='OK '+(r&&r.frequency||fr.f)+' Гц';diag()}catch(e){const m=String(e.message||e);D.last='ОШИБКА: '+m;diag();toast(/no_emitter/.test(m)?'В телефоне нет ИК-передатчика':/not implemented|UNIMPLEMENTED/i.test(m)?'Нет ИК-плагина в APK':'Ошибка ИК: '+m)}
 }
 const send=(k)=>tx(frame(S.prof,k),BR[S.prof].n+' · '+k);
 /* ===== пульт ===== */
@@ -317,10 +331,12 @@ $('csend').onclick=()=>{try{tx(build(cur()),'custom')}catch(e){toast(e.message)}
 $('csave').onclick=()=>{try{const o=cur();build(o);o.n=$('nmv').value.trim()||('Код '+(S.codes.length+1));S.codes.unshift(o);save();renderSaved();toast('Сохранено')}catch(e){toast(e.message)}};
 function renderSaved(){const L=$('saved');L.innerHTML=S.codes.length?'':'<div class="mut">Пока пусто</div>';S.codes.forEach((o,i)=>{const r=document.createElement('div');r.className='sc';r.innerHTML='<b></b><button class="btn" data-s>'+SV('ir')+'</button><button class="btn g" data-d>'+SV('trash')+'</button>';r.firstChild.textContent=o.n;r.querySelector('[data-s]').onclick=()=>{try{tx(build(o),o.n)}catch(e){toast(e.message)}};r.querySelector('[data-d]').onclick=()=>{S.codes.splice(i,1);save();renderSaved()};L.appendChild(r)})}
 /* ===== опции ===== */
+function diag(){const e=$('dg');if(!e)return;e.textContent=['Capacitor: '+(Cap?'да':'нет'),'Нативное приложение: '+(NATIVE?'да':'нет (браузер)'),'Плагин Ir: '+D.plug,'ИК-передатчик: '+(emitter===null?'—':emitter?'есть':'нет'),'Диапазоны, Гц: '+D.ranges,'Последняя отправка: '+D.last].join('\n')}
 async function irStatus(){let t,c;if(!NATIVE){t='Демо';c='';$('irs').textContent='Демо-режим'}
  else{let miss=false;try{emitter=(await IR.hasEmitter()).has}catch(e){emitter=false;miss=/not implemented|UNIMPLEMENTED/i.test(String(e&&(e.message||e.code||e)))}
-  t=miss?'Нет ИК-плагина':emitter?'ИК готов':'Нет ИК-порта';c=emitter?'ok':'bad';$('irs').textContent=miss?'Нет ИК-плагина в APK':emitter?'ИК-передатчик найден':'ИК-передатчик не найден'}
- $('chip').className='chip '+c;$('chipt').textContent=t}
+  D.plug=miss?'НЕ найден':'отвечает';if(emitter){try{const r=await IR.getRanges();D.ranges=(r.ranges||[]).map(x=>x.min+'–'+x.max).join(', ')||'—'}catch(e){D.ranges='ошибка'}}diag();
+ t=miss?'Нет ИК-плагина':emitter?'ИК готов':'Нет ИК-порта';c=emitter?'ok':'bad';$('irs').textContent=miss?'Нет ИК-плагина в APK':emitter?'ИК-передатчик найден':'ИК-передатчик не найден'}
+ $('chip').className='chip '+c;$('chipt').textContent=t;if(!NATIVE){D.plug='—';diag()}}
 $('test').onclick=()=>send('pwr');
 $('vib').checked=S.vib;$('vib').onchange=e=>{S.vib=e.target.checked;save()};
 $('rp').value=S.rep;$('rv').textContent=S.rep;$('rp').oninput=e=>{S.rep=+e.target.value;$('rv').textContent=S.rep;save()};
@@ -356,11 +372,54 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
+      - name: Locate project
+        run: |
+          F=$(find . -type f -path '*/www/index.html' -not -path '*/node_modules/*' -not -path '*/android/*' | head -1)
+          if [ -n "$F" ]; then
+            D=$(dirname "$(dirname "$F")")
+          else
+            F=$(find . -type f -name index.html -not -path '*/node_modules/*' -not -path '*/android/*' -not -path '*/.git/*' | head -1)
+            if [ -z "$F" ]; then echo "ERROR: index.html not found in the repository"; exit 1; fi
+            D=$(dirname "$F")
+            mkdir -p "$D/www"
+            cp "$F" "$D/www/index.html"
+          fi
+          echo "Project dir: $D"
+          echo "APPDIR=$D" >> "$GITHUB_ENV"
+          cd "$D"
+          if [ ! -f package.json ]; then
+          cat > package.json <<'J'
+          {
+            "name": "nebula-link",
+            "version": "2.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/core": "^6.1.2"
+            }
+          }
+          J
+          fi
+          if [ ! -f capacitor.config.json ]; then
+          cat > capacitor.config.json <<'J'
+          {
+            "appId": "com.nebula.link",
+            "appName": "Nebula Link",
+            "webDir": "www",
+            "android": { "backgroundColor": "#05060a" }
+          }
+          J
+          fi
+          ls -la
       - name: Install
+        working-directory: ${{ env.APPDIR }}
         run: npm install --no-audit --no-fund
       - name: Add Android
+        working-directory: ${{ env.APPDIR }}
         run: npx cap add android
       - name: IR plugin and permissions
+        working-directory: ${{ env.APPDIR }}
         run: |
           D=android/app/src/main/java/com/nebula/link
           mkdir -p $D
@@ -384,10 +443,39 @@ jobs:
 
               @PluginMethod
               public void hasEmitter(PluginCall call) {
-                  ConsumerIrManager m = mgr();
                   JSObject r = new JSObject();
-                  r.put("has", m != null && m.hasIrEmitter());
+                  boolean has = false;
+                  try {
+                      ConsumerIrManager m = mgr();
+                      has = m != null && m.hasIrEmitter();
+                  } catch (Exception e) {
+                      has = false;
+                  }
+                  r.put("has", has);
                   call.resolve(r);
+              }
+
+              @PluginMethod
+              public void getRanges(PluginCall call) {
+                  JSObject res = new JSObject();
+                  JSArray a = new JSArray();
+                  try {
+                      ConsumerIrManager m = mgr();
+                      if (m != null) {
+                          ConsumerIrManager.CarrierFrequencyRange[] rs = m.getCarrierFrequencies();
+                          if (rs != null) {
+                              for (ConsumerIrManager.CarrierFrequencyRange x : rs) {
+                                  JSObject o = new JSObject();
+                                  o.put("min", x.getMinFrequency());
+                                  o.put("max", x.getMaxFrequency());
+                                  a.put(o);
+                              }
+                          }
+                      }
+                  } catch (Exception e) {
+                  }
+                  res.put("ranges", a);
+                  call.resolve(res);
               }
 
               @PluginMethod
@@ -398,10 +486,27 @@ jobs:
                   JSArray arr = call.getArray("pattern");
                   if (f == null || arr == null) { call.reject("bad_args"); return; }
                   try {
+                      int freq = f;
+                      ConsumerIrManager.CarrierFrequencyRange[] rs = m.getCarrierFrequencies();
+                      if (rs != null && rs.length > 0) {
+                          boolean ok = false;
+                          int best = freq;
+                          int bd = Integer.MAX_VALUE;
+                          for (ConsumerIrManager.CarrierFrequencyRange x : rs) {
+                              int lo = x.getMinFrequency();
+                              int hi = x.getMaxFrequency();
+                              if (freq >= lo && freq <= hi) { ok = true; break; }
+                              int d = freq < lo ? lo - freq : freq - hi;
+                              if (d < bd) { bd = d; best = freq < lo ? lo : hi; }
+                          }
+                          if (!ok) freq = best;
+                      }
                       int[] p = new int[arr.length()];
                       for (int i = 0; i < p.length; i++) p[i] = arr.getInt(i);
-                      m.transmit(f, p);
-                      call.resolve();
+                      m.transmit(freq, p);
+                      JSObject r = new JSObject();
+                      r.put("frequency", freq);
+                      call.resolve(r);
                   } catch (Exception e) {
                       call.reject(String.valueOf(e.getMessage()));
                   }
@@ -433,12 +538,16 @@ jobs:
           open(p,'w',encoding='utf-8').write(s[:i]+add+s[i:])
           PY
           cat android/app/src/main/AndroidManifest.xml
-      - run: npx cap sync android
+      - name: Sync
+        working-directory: ${{ env.APPDIR }}
+        run: npx cap sync android
       - name: Gradle
+        working-directory: ${{ env.APPDIR }}
         run: |
           chmod +x android/gradlew
           cd android && ./gradlew assembleDebug --stacktrace --no-daemon
       - name: Verify IR is inside APK
+        working-directory: ${{ env.APPDIR }}
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           unzip -p $APK 'classes*.dex' | grep -a -c 'com/nebula/link/IrPlugin' | grep -qv '^0$' || { echo "IrPlugin NOT in APK"; exit 1; }
@@ -446,7 +555,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nebula-link-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.APPDIR }}/android/app/build/outputs/apk/debug/app-debug.apk
 ''',
     'native/IrPlugin.java': r'''package com.nebula.link;
 
@@ -467,10 +576,39 @@ public class IrPlugin extends Plugin {
 
     @PluginMethod
     public void hasEmitter(PluginCall call) {
-        ConsumerIrManager m = mgr();
         JSObject r = new JSObject();
-        r.put("has", m != null && m.hasIrEmitter());
+        boolean has = false;
+        try {
+            ConsumerIrManager m = mgr();
+            has = m != null && m.hasIrEmitter();
+        } catch (Exception e) {
+            has = false;
+        }
+        r.put("has", has);
         call.resolve(r);
+    }
+
+    @PluginMethod
+    public void getRanges(PluginCall call) {
+        JSObject res = new JSObject();
+        JSArray a = new JSArray();
+        try {
+            ConsumerIrManager m = mgr();
+            if (m != null) {
+                ConsumerIrManager.CarrierFrequencyRange[] rs = m.getCarrierFrequencies();
+                if (rs != null) {
+                    for (ConsumerIrManager.CarrierFrequencyRange x : rs) {
+                        JSObject o = new JSObject();
+                        o.put("min", x.getMinFrequency());
+                        o.put("max", x.getMaxFrequency());
+                        a.put(o);
+                    }
+                }
+            }
+        } catch (Exception e) {
+        }
+        res.put("ranges", a);
+        call.resolve(res);
     }
 
     @PluginMethod
@@ -481,10 +619,27 @@ public class IrPlugin extends Plugin {
         JSArray arr = call.getArray("pattern");
         if (f == null || arr == null) { call.reject("bad_args"); return; }
         try {
+            int freq = f;
+            ConsumerIrManager.CarrierFrequencyRange[] rs = m.getCarrierFrequencies();
+            if (rs != null && rs.length > 0) {
+                boolean ok = false;
+                int best = freq;
+                int bd = Integer.MAX_VALUE;
+                for (ConsumerIrManager.CarrierFrequencyRange x : rs) {
+                    int lo = x.getMinFrequency();
+                    int hi = x.getMaxFrequency();
+                    if (freq >= lo && freq <= hi) { ok = true; break; }
+                    int d = freq < lo ? lo - freq : freq - hi;
+                    if (d < bd) { bd = d; best = freq < lo ? lo : hi; }
+                }
+                if (!ok) freq = best;
+            }
             int[] p = new int[arr.length()];
             for (int i = 0; i < p.length; i++) p[i] = arr.getInt(i);
-            m.transmit(f, p);
-            call.resolve();
+            m.transmit(freq, p);
+            JSObject r = new JSObject();
+            r.put("frequency", freq);
+            call.resolve(r);
         } catch (Exception e) {
             call.reject(String.valueOf(e.getMessage()));
         }
