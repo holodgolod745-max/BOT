@@ -7,36 +7,100 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - name: Создать проект из create_project.py
-        run: python create_project.py
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - name: Установить зависимости
-        working-directory: nebula-link
-        run: npm install
-      - name: Добавить Android
-        working-directory: nebula-link
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Add Android
         run: npx cap add android
-      - name: Разрешения
-        working-directory: nebula-link
+      - name: IR plugin and permissions
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          for P in BLUETOOTH BLUETOOTH_ADMIN BLUETOOTH_SCAN BLUETOOTH_CONNECT ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION NEARBY_WIFI_DEVICES ACCESS_WIFI_STATE ACCESS_NETWORK_STATE; do
-            sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\" />\n    <application#" $M
-          done
-          sed -i 's#<application#<uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />\n    <application#' $M
-      - name: Синхронизация
-        working-directory: nebula-link
-        run: npx cap sync android
-      - name: Сборка APK
-        working-directory: nebula-link/android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+          D=android/app/src/main/java/com/nebula/link
+          mkdir -p $D
+          cat > $D/IrPlugin.java <<'JAVA'
+          package com.nebula.link;
+
+          import android.content.Context;
+          import android.hardware.ConsumerIrManager;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "Ir")
+          public class IrPlugin extends Plugin {
+              private ConsumerIrManager mgr() {
+                  return (ConsumerIrManager) getContext().getSystemService(Context.CONSUMER_IR_SERVICE);
+              }
+
+              @PluginMethod
+              public void hasEmitter(PluginCall call) {
+                  ConsumerIrManager m = mgr();
+                  JSObject r = new JSObject();
+                  r.put("has", m != null && m.hasIrEmitter());
+                  call.resolve(r);
+              }
+
+              @PluginMethod
+              public void transmit(PluginCall call) {
+                  ConsumerIrManager m = mgr();
+                  if (m == null || !m.hasIrEmitter()) { call.reject("no_emitter"); return; }
+                  Integer f = call.getInt("frequency");
+                  JSArray arr = call.getArray("pattern");
+                  if (f == null || arr == null) { call.reject("bad_args"); return; }
+                  try {
+                      int[] p = new int[arr.length()];
+                      for (int i = 0; i < p.length; i++) p[i] = arr.getInt(i);
+                      m.transmit(f, p);
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject(String.valueOf(e.getMessage()));
+                  }
+              }
+          }
+          JAVA
+          cat > $D/MainActivity.java <<'JAVA'
+          package com.nebula.link;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(IrPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p,encoding='utf-8').read()
+          add=''
+          if 'android.permission.TRANSMIT_IR' not in s:
+              add+='    <uses-permission android:name="android.permission.TRANSMIT_IR" />\n'
+          add+='    <uses-feature android:name="android.hardware.consumerir" android:required="false" />\n'
+          i=s.rindex('</manifest>')
+          open(p,'w',encoding='utf-8').write(s[:i]+add+s[i:])
+          PY
+          cat android/app/src/main/AndroidManifest.xml
+      - run: npx cap sync android
+      - name: Gradle
+        run: |
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleDebug --stacktrace --no-daemon
+      - name: Verify IR is inside APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -p $APK 'classes*.dex' | grep -a -c 'com/nebula/link/IrPlugin' | grep -qv '^0$' || { echo "IrPlugin NOT in APK"; exit 1; }
+          echo "IrPlugin found in APK"
       - uses: actions/upload-artifact@v4
         with:
           name: nebula-link-apk
-          path: nebula-link/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
