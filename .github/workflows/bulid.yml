@@ -83,10 +83,39 @@ jobs:
 
               @PluginMethod
               public void hasEmitter(PluginCall call) {
-                  ConsumerIrManager m = mgr();
                   JSObject r = new JSObject();
-                  r.put("has", m != null && m.hasIrEmitter());
+                  boolean has = false;
+                  try {
+                      ConsumerIrManager m = mgr();
+                      has = m != null && m.hasIrEmitter();
+                  } catch (Exception e) {
+                      has = false;
+                  }
+                  r.put("has", has);
                   call.resolve(r);
+              }
+
+              @PluginMethod
+              public void getRanges(PluginCall call) {
+                  JSObject res = new JSObject();
+                  JSArray a = new JSArray();
+                  try {
+                      ConsumerIrManager m = mgr();
+                      if (m != null) {
+                          ConsumerIrManager.CarrierFrequencyRange[] rs = m.getCarrierFrequencies();
+                          if (rs != null) {
+                              for (ConsumerIrManager.CarrierFrequencyRange x : rs) {
+                                  JSObject o = new JSObject();
+                                  o.put("min", x.getMinFrequency());
+                                  o.put("max", x.getMaxFrequency());
+                                  a.put(o);
+                              }
+                          }
+                      }
+                  } catch (Exception e) {
+                  }
+                  res.put("ranges", a);
+                  call.resolve(res);
               }
 
               @PluginMethod
@@ -97,10 +126,27 @@ jobs:
                   JSArray arr = call.getArray("pattern");
                   if (f == null || arr == null) { call.reject("bad_args"); return; }
                   try {
+                      int freq = f;
+                      ConsumerIrManager.CarrierFrequencyRange[] rs = m.getCarrierFrequencies();
+                      if (rs != null && rs.length > 0) {
+                          boolean ok = false;
+                          int best = freq;
+                          int bd = Integer.MAX_VALUE;
+                          for (ConsumerIrManager.CarrierFrequencyRange x : rs) {
+                              int lo = x.getMinFrequency();
+                              int hi = x.getMaxFrequency();
+                              if (freq >= lo && freq <= hi) { ok = true; break; }
+                              int d = freq < lo ? lo - freq : freq - hi;
+                              if (d < bd) { bd = d; best = freq < lo ? lo : hi; }
+                          }
+                          if (!ok) freq = best;
+                      }
                       int[] p = new int[arr.length()];
                       for (int i = 0; i < p.length; i++) p[i] = arr.getInt(i);
-                      m.transmit(f, p);
-                      call.resolve();
+                      m.transmit(freq, p);
+                      JSObject r = new JSObject();
+                      r.put("frequency", freq);
+                      call.resolve(r);
                   } catch (Exception e) {
                       call.reject(String.valueOf(e.getMessage()));
                   }
